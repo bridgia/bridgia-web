@@ -1,0 +1,16 @@
+{
+  "query": "SELECT * FROM admin_credentials;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user BwSCbTecZqtF4DC.root --database LfPhCGeC3P6XsWPGJnALXi --execute SELECT * FROM admin_credentials;",
+  "rows": [
+    {
+      "id": "1",
+      "password": "$2b$10$mSngO4WxqeOUPQz8VmYjYeU6kX4N.pLhwD9D6xoK8T9V0lc1cVQDO",
+      "createdAt": "2026-01-17 17:58:12",
+      "updatedAt": "2026-01-17 18:11:36"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tpassword\tcreatedAt\tupdatedAt\n1\t$2b$10$mSngO4WxqeOUPQz8VmYjYeU6kX4N.pLhwD9D6xoK8T9V0lc1cVQDO\t2026-01-17 17:58:12\t2026-01-17 18:11:36\n",
+  "stderr": "",
+  "execution_time_ms": 1530
+}

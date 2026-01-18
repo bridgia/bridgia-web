@@ -1,12 +1,12 @@
-import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { createContactSubmission, getAllContactSubmissions, getAdminCredentials, setAdminPassword } from "./db";
+import { createContactSubmission, getAllContactSubmissions, getAdminCredentials, setAdminPassword, getWebsiteContent, getAllWebsiteContent, updateWebsiteContent } from "./db";
 import { notifyOwner } from "./_core/notification";
 import { TRPCError } from "@trpc/server";
 import bcrypt from "bcryptjs";
+import { COOKIE_NAME } from "@shared/const";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -171,6 +171,71 @@ export const appRouter = router({
           throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
             message: "Failed to initialize password",
+          });
+        }
+      }),
+  }),
+
+  content: router({
+    getAll: publicProcedure.query(async () => {
+      try {
+        const content = await getAllWebsiteContent();
+        return content;
+      } catch (error) {
+        console.error("Get all content error:", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to fetch content",
+        });
+      }
+    }),
+
+    getSection: publicProcedure
+      .input(z.object({ section: z.string() }))
+      .query(async ({ input }) => {
+        try {
+          const content = await getWebsiteContent(input.section);
+          return content;
+        } catch (error) {
+          console.error("Get section error:", error);
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to fetch section",
+          });
+        }
+      }),
+
+    update: publicProcedure
+      .input(
+        z.object({
+          section: z.string(),
+          title: z.string().optional(),
+          subtitle: z.string().optional(),
+          description: z.string().optional(),
+          content: z.string().optional(),
+          metadata: z.string().optional(),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        try {
+          const adminToken = ctx.req.cookies?.admin_token;
+          if (!adminToken) {
+            throw new TRPCError({
+              code: "UNAUTHORIZED",
+              message: "Not authenticated",
+            });
+          }
+
+          const { section, ...data } = input;
+          await updateWebsiteContent(section, data);
+
+          return { success: true };
+        } catch (error) {
+          if (error instanceof TRPCError) throw error;
+          console.error("Update content error:", error);
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to update content",
           });
         }
       }),

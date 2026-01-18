@@ -1,6 +1,6 @@
 import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, contactSubmissions, InsertContactSubmission, adminCredentials, InsertAdminCredentials } from "../drizzle/schema";
+import { InsertUser, users, contactSubmissions, InsertContactSubmission, adminCredentials, InsertAdminCredentials, websiteContent, InsertWebsiteContent, WebsiteContent } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -159,6 +159,66 @@ export async function setAdminPassword(password: string) {
     }
   } catch (error) {
     console.error("[Database] Failed to set admin password:", error);
+    throw error;
+  }
+}
+
+// Website Content Management Functions
+export async function getWebsiteContent(section: string): Promise<WebsiteContent | null> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get website content: database not available");
+    return null;
+  }
+
+  try {
+    const result = await db
+      .select()
+      .from(websiteContent)
+      .where(eq(websiteContent.section, section))
+      .limit(1);
+    return result.length > 0 ? result[0] : null;
+  } catch (error) {
+    console.error("[Database] Failed to get website content:", error);
+    throw error;
+  }
+}
+
+export async function getAllWebsiteContent(): Promise<WebsiteContent[]> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get website content: database not available");
+    return [];
+  }
+
+  try {
+    const result = await db.select().from(websiteContent);
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to get all website content:", error);
+    throw error;
+  }
+}
+
+export async function updateWebsiteContent(section: string, data: Partial<InsertWebsiteContent>) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update website content: database not available");
+    throw new Error("Database not available");
+  }
+
+  try {
+    const existing = await getWebsiteContent(section);
+    if (existing) {
+      await db
+        .update(websiteContent)
+        .set(data)
+        .where(eq(websiteContent.section, section));
+    } else {
+      await db.insert(websiteContent).values({ section, ...data });
+    }
+  } catch (error) {
+    console.error("[Database] Failed to update website content:", error);
     throw error;
   }
 }

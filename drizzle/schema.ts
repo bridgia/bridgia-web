@@ -49,3 +49,21 @@ export const adminCredentials = mysqlTable("admin_credentials", {
 
 export type AdminCredentials = typeof adminCredentials.$inferSelect;
 export type InsertAdminCredentials = typeof adminCredentials.$inferInsert;
+
+/**
+ * Website content management
+ */
+export const websiteContent = mysqlTable("website_content", {
+  id: int("id").autoincrement().primaryKey(),
+  section: varchar("section", { length: 100 }).notNull().unique(), // e.g., "hero", "what-we-do", "contact"
+  title: text("title"),
+  subtitle: text("subtitle"),
+  description: text("description"),
+  content: text("content"),
+  metadata: text("metadata"), // JSON string for additional data
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type WebsiteContent = typeof websiteContent.$inferSelect;
+export type InsertWebsiteContent = typeof websiteContent.$inferInsert;
